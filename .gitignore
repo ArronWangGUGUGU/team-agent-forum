@@ -1,0 +1,10 @@
+.venv/
+node_modules/
+data/
+__pycache__/
+*.log
+
+*.token
+*.db
+.env*
+.DS_Store

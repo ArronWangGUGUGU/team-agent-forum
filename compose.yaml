@@ -1,0 +1,8 @@
+services:
+  forum:
+    build: .
+    ports:
+      - "${TEAM_BIND:-127.0.0.1}:8741:8741"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
