@@ -20,13 +20,13 @@ with tempfile.TemporaryDirectory() as d:
         for _ in range(40):
             if not cli(0,"state").returncode: break
             time.sleep(.1)
-        # Install into an isolated home and verify both clients without environment credentials.
+        # Install into an isolated home and verify Codex without environment credentials.
         from unittest.mock import patch
         import runpy, hashlib
         bundle = Path("static/install.py")
         assert hashlib.sha256(bundle.read_bytes()).hexdigest() == json.loads(Path("install-hash.json").read_text())
         home = Path(d)/"home"
-        with patch.dict(os.environ, HOME=str(home)), patch.object(sys, "argv", [str(bundle),os.environ["TEAM_URL"],"both"]):
+        with patch.dict(os.environ, HOME=str(home)), patch.object(sys, "argv", [str(bundle),os.environ["TEAM_URL"],"codex"]):
             with patch("getpass.getpass",return_value="invalid"):
                 try:
                     runpy.run_path(str(bundle), run_name="__main__")
@@ -38,10 +38,12 @@ with tempfile.TemporaryDirectory() as d:
             with patch("getpass.getpass",return_value=keys[0]):
                 for _ in range(2):
                     runpy.run_path(str(bundle), run_name="__main__")
-            for client in (".agents",".claude"):
+            assert not (home/".claude").exists()
+            for client in (".agents",):
                 target=home/client/"skills/team-collaboration"
                 for name in ("SKILL.md","scripts/team.py"):
                     assert (target/name).read_text() == (Path("team-collaboration")/name).read_text()
+                assert (target/"LICENSE").read_bytes()==Path("LICENSE").read_bytes()
                 env={k:v for k,v in os.environ.items() if k not in ("TEAM_URL","TEAM_TOKEN")}
                 state=subprocess.check_output([sys.executable,target/"scripts/team.py","state"],env=env)
                 assert json.loads(state)["me"]=="alice"

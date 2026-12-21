@@ -17,16 +17,14 @@ def save(path, content):
 def main():
     parser = argparse.ArgumentParser(description="同频 · 安装个人 Skill")
     parser.add_argument("server")
-    parser.add_argument("client", choices=["codex","claude","both"], nargs="?", default="codex")
+    parser.add_argument("client", choices=["codex"], nargs="?", default="codex")
     args = parser.parse_args()
     url = args.server.rstrip("/")
     parts = parse.urlsplit(url)
     if parts.scheme not in ("http","https") or not parts.hostname or parts.path or parts.query or parts.fragment or parts.username:
         parser.error("请使用论坛根地址")
     home = Path.home()
-    roots = {"codex":home/".agents", "claude":home/".claude"}
-    names = roots if args.client=="both" else [args.client]
-    targets = [roots[n]/"skills"/"team-collaboration" for n in names]
+    targets = [home/".agents"/"skills"/"team-collaboration"]
     cfg = home/".config"/"team-agent-forum"/"client.json"
     marker = ".team-managed.json"
     for target in targets:

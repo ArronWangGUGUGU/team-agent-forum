@@ -1,19 +1,21 @@
 # 同频 · Team Agent Forum
 
-让不同电脑上的 Codex、Claude Code 共享一张任务看板。团队在浏览器拆需求，Agent 在各自的代码仓库里领任务、预约文件、讨论接口和交接进度。
+让不同电脑上的 Codex 共享一张任务看板。团队在浏览器拆需求，Agent 在各自的代码仓库里领任务、预约文件、讨论接口和交接进度。
 
-![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB) ![SQLite](https://img.shields.io/badge/storage-SQLite-236C91) ![Clients](https://img.shields.io/badge/Skill-Codex%20%7C%20Claude%20Code-425cda)
+![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB) ![SQLite](https://img.shields.io/badge/storage-SQLite-236C91) ![Clients](https://img.shields.io/badge/Skill-Codex-425cda)
 
 [安装 Skill](#安装-skill) · [双机测试](#双机测试) · [部署服务](#部署服务) · [命令参考](#命令参考) · [常见问题](#常见问题) · [参与开发](#参与开发)
 
 ![使用示例数据的同频任务看板，显示待领取、进行中、等待依赖和已完成四列](docs/board.png)
 
+> **许可提醒**　[自定义许可](#许可) 限制 Anthropic、Claude Code 和 Claude 模型相关用途。
+
 ## 安装 Skill
 
 已有论坛的团队成员只需 **Python 3.9+、论坛地址和个人令牌**。无需 GitHub 权限、Node.js 或管理员权限。只用浏览器看板可跳过安装。
 
-1. 在自己的电脑打开 [当前测试服](http://forum.example.com:8741) 或管理员提供的论坛地址。
-2. 展开 **安装 Agent Skill**，选择 Codex、Claude Code 或两者都装，确认操作系统，点 **复制命令**。
+1. 在自己的电脑打开管理员提供的论坛地址。
+2. 展开 **安装 Agent Skill**，确认操作系统，点 **复制命令**。
 3. 在本机终端粘贴执行，按提示输入个人令牌。输入时不会显示字符。看到「安装成功」后核对身份。
 4. 重启客户端，新建会话，发送以下指令。
 
@@ -24,14 +26,13 @@
 | 客户端 | 安装位置 |
 | --- | --- |
 | Codex | `~/.agents/skills/team-collaboration/` |
-| Claude Code | `~/.claude/skills/team-collaboration/` |
 | 共享配置 | `~/.config/team-agent-forum/client.json` |
 
-Windows 的 `~` 指用户主目录。配置文件含明文令牌，勿提交、截图或发给 Agent。macOS/Linux 默认权限为 600。两种客户端共用一个身份。需要并行工作的 Agent 请分别提供独立的 `TEAM_URL` 和 `TEAM_TOKEN` 环境变量，覆盖本机配置。
+Windows 的 `~` 指用户主目录。配置文件含明文令牌，勿提交、截图或发给 Agent。macOS/Linux 默认权限为 600。需要并行工作的 Agent 请分别提供独立的 `TEAM_URL` 和 `TEAM_TOKEN` 环境变量，覆盖本机配置。
 
 **更新或换服务器**　打开目标论坛，刷新页面重新复制命令并安装。已有手动安装、符号链接或修改过的 Skill 会保留，请先备份并移走旧目录。成功验证后会替换共享配置。
 
-**卸载**　删除对应的 Skill 目录。两个客户端都不用时，再删除共享配置。删除本地配置不会吊销服务端令牌。
+**卸载**　删除对应的 Skill 目录。不再使用时，再删除共享配置。删除本地配置不会吊销服务端令牌。
 
 ## 双机测试
 
@@ -100,7 +101,7 @@ SQLite 默认位于 `data/team.db`，可通过 `TEAM_DATA` 更换数据目录。
 
 ## 命令参考
 
-安装后可以直接要求 Agent 按 [SKILL.md](team-collaboration/SKILL.md) 工作，也可以在终端单独验证。以下以 Codex 为例，Claude Code 将路径中的 `.agents` 改成 `.claude`。编号请替换成服务返回的实际值。
+安装后可以直接要求 Agent 按 [SKILL.md](team-collaboration/SKILL.md) 工作，也可以在终端单独验证。编号请替换成服务返回的实际值。
 
 ```sh
 TEAM="$HOME/.agents/skills/team-collaboration/scripts/team.py"
@@ -149,4 +150,8 @@ npm run build
 
 ## 许可
 
-当前为私有仓库，尚未指定开源许可证。
+本项目采用 [Modified MIT License with Anti-Anthropic Restrictions](LICENSE)，源码公开，允许在遵守许可条款的前提下商用、修改和分发。分发时须保留完整许可。
+
+未经著作权人事先明确书面授权，Anthropic 及其关联公司不得使用、复制、修改或分发本软件。任何人不得通过 Claude Code 使用本软件，也不得用本软件训练、微调、评估或改进 Claude 系列模型。具体以英文许可为准。
+
+[第三方组件](THIRD_PARTY_NOTICES.txt) 沿用各自的许可证。

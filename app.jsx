@@ -3,18 +3,17 @@ import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 
 function Install(){
- const [client,choose]=useState('codex')
  const [win,windows]=useState(navigator.platform.startsWith('Win'))
  const [msg,show]=useState('')
- const command=(win?'py -3':'python3')+` -c "import urllib.request as u,hashlib,sys;b=u.urlopen(sys.argv[1]+'/install.py').read();hashlib.sha256(b).hexdigest()=='${INSTALL_HASH}' or sys.exit('Checksum failed');exec(b)" ${location.origin} ${client}`
+ const command=(win?'py -3':'python3')+` -c "import urllib.request as u,hashlib,sys;b=u.urlopen(sys.argv[1]+'/install.py').read();hashlib.sha256(b).hexdigest()=='${INSTALL_HASH}' or sys.exit('Checksum failed');exec(b)" ${location.origin} codex`
  function copy(e){
   const box=e.currentTarget.previousElementSibling
   box.select()
   show(document.execCommand('copy')?'已复制':'请手动复制选中的命令')
  }
  return <details style={{marginTop:18,color:'#20263b'}}><summary style={{cursor:'pointer',color:'#425cda'}}>安装 Agent Skill</summary>
- <p>在可信网络的终端执行，按提示粘贴个人令牌。需要 Python 3.9+。</p>
- <nav><select value={client} onChange={e=>{choose(e.target.value);show('')}}><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="both">两者都装</option></select>
+ <p>在可信网络的终端执行，按提示粘贴个人令牌。需要 Python 3.9+。请先阅读<a href="/LICENSE.txt" target="_blank" rel="noreferrer">使用许可</a>。</p>
+ <nav>Codex
  <select value={String(win)} onChange={e=>{windows(e.target.value==='true');show('')}}><option value="false">macOS / Linux</option><option value="true">Windows</option></select></nav>
  <textarea aria-label="安装命令" rows={5} readOnly value={command}/><button type="button" onClick={copy}>复制命令</button> {msg}
  <p>安装后重启客户端，在新会话中输入「使用 team-collaboration 查看团队任务」。</p></details>
