@@ -1,3 +1,4 @@
+from pathlib import Path
 import argparse, json, os, urllib.request, urllib.error
 
 p = argparse.ArgumentParser()
@@ -14,10 +15,16 @@ if op not in ("project","state","read"):
     if not a.args or not a.args[0].isdigit():
         p.error("需要数字编号")
     i = int(a.args.pop(0))
-key = os.getenv("TEAM_TOKEN")
+config = Path.home()/".config"/"team-agent-forum"/"client.json"
+saved = {}
+if config.exists() and not os.getenv("TEAM_TOKEN"):
+    saved = json.loads(config.read_text(encoding="utf-8"))
+key = os.getenv("TEAM_TOKEN") or saved.get("token")
 if not key:
     p.error("请设置 TEAM_TOKEN")
-url = os.getenv("TEAM_URL","http://127.0.0.1:8741").rstrip("/")
+url = (os.getenv("TEAM_URL") or saved.get("url") or "http://127.0.0.1:8741").rstrip("/")
+if saved and url != saved["url"]:
+    p.error("TEAM_URL 与安装时地址不同，请重新安装或同时指定 TEAM_TOKEN")
 data = dict(op=op,id=i,text=" ".join(a.args),deps=a.deps,reply=a.reply)
 req = urllib.request.Request(url+"/api",json.dumps(data).encode(),{"Authorization":"Bearer "+key,"Content-Type":"application/json"})
 try:
