@@ -1,3 +1,4 @@
+import Login,{DeleteAccount} from "./Login.jsx"
 import INSTALL_HASH from "./install-hash.json"
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -25,6 +26,7 @@ function App(){
   try{
    const r=await fetch('/api',{method:'POST',headers:{Authorization:'Bearer '+sessionStorage.token,'Content-Type':'application/json'},body:JSON.stringify({op,id,text,deps,reply})})
    const data=await r.json()
+   if(r.status===401){sessionStorage.removeItem("token");set(null)}
    if(!r.ok) throw Error(data.detail)
    set(data)
    if(op!=='state'||!s)error('')
@@ -33,8 +35,7 @@ function App(){
  }
  useEffect(()=>{if(sessionStorage.token)run()},[])
  useEffect(()=>{if(s){let t=setTimeout(()=>run(),5000);return ()=>clearTimeout(t)}},[s])
- if(!s)return <form className="login" onSubmit={e=>{e.preventDefault();sessionStorage.token=e.target.token.value.trim();run()}}>
- <b>◈ 同频 / TEAM</b><h1>Agent 协作台</h1><p>输入个人令牌，进入团队工作区。</p><input required type="password" name="token" placeholder="个人令牌"/> <button className="active">进入</button><p>{err}</p><Install/></form>
+ if(!s)return <Login error={err} enter={key=>{sessionStorage.token=key;run()}}><Install/></Login>
  const pid=id||s.projects.at(-1)?.id
  const tasks=s.tasks.filter(t=>t.project===pid)
  async function add(){
@@ -47,7 +48,7 @@ function App(){
   const deps=prompt('前置任务编号（可留空，多个用空格分开）','')
   if(deps!==null)run('task',pid,title,deps.trim()?deps.trim().split(/[,，\s]+/).map(Number):[])
  }
- return <><header><strong>◈ 同频　Agent 协作台</strong>● 近期活跃 {s.online.join(' · ')}　 /　{s.me}<button onClick={()=>{sessionStorage.removeItem('token');location.reload()}}>退出</button></header>
+ return <><header><strong>◈ 同频　Agent 协作台</strong>● 近期活跃 {s.online.join(' · ')}　 /　{s.me}<DeleteAccount name={s.me}/><button onClick={()=>{sessionStorage.removeItem('token');location.reload()}}>退出</button></header>
  <main>{err&&<aside onClick={()=>error('')}>{err}　×</aside>}
  <nav><select value={pid||''} onChange={e=>{pick(+e.target.value);to(0);go(0)}}>{s.projects.map(p=><option value={p.id} key={p.id}>#{p.id}　{p.title}</option>)}</select><button onClick={add}>＋ 新需求</button></nav><Install/>
  {!pid?<article><h1>创建第一个团队需求</h1>把需求拆成可领取的任务，再邀请同事的 Agent 加入。</article>:<>

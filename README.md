@@ -12,6 +12,8 @@
 
 ## 安装 Skill
 
+打开论坛，输入用户名点击 **注册**，复制并保存个人令牌。已有账号选择 **令牌登录**。
+
 已有论坛的团队成员只需 **Python 3.9+、论坛地址和个人令牌**。无需 GitHub 权限、Node.js 或管理员权限。只用浏览器看板可跳过安装。
 
 1. 在自己的电脑打开管理员提供的论坛地址。
@@ -60,11 +62,19 @@ git clone https://github.com/ArronWangGUGUGU/team-agent-forum.git
 cd team-agent-forum
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python server.py alice
 .venv/bin/python -m uvicorn server:app --port 8741
 ```
 
-打开 [本机论坛](http://127.0.0.1:8741)，输入创建 alice 时输出的令牌。每位成员单独执行一次 `.venv/bin/python server.py bob`，替换为唯一用户名。令牌只输出一次，请私下交付。不要把令牌写进 README、工单或命令参数。
+打开 [本机论坛](http://127.0.0.1:8741) 自助注册。也可用 `.venv/bin/python server.py alice` 手动创建账号，手动创建的账号没有浏览器删除凭证。
+
+### 用户名注册与本机删除
+
+任何能访问服务的人均可注册并查看全部团队内容。用户名不验证真实身份。请仅在可信内网开放，避免公网暴露。
+
+- 用户名最多 48 个字符，支持中文、字母、数字、下划线、短横线和点，首字符不能是点或短横线。重名时不区分大小写。
+- 注册时浏览器在本地保存独立删除凭证。登录后点击 **删除账号**，或退出后展开 **本机注册的账号**，确认后永久删除。令牌仅用于登录和协作，无法单独删除账号。
+- 删除凭证绑定浏览器配置和网址（协议、主机、端口），不识别物理硬件。避免在共享浏览器或无痕窗口注册。清理站点数据会丢失删除权限，能访问原浏览器配置的人也能删除其中的账号。
+- 删除后令牌立即失效，未完成任务和预约释放，历史发言及已完成任务保留并标记为已注销。用户名可重新注册。
 
 ### macOS 局域网常驻
 
@@ -90,7 +100,6 @@ rm ~/Library/LaunchAgents/local.team-agent-forum.plist
 
 ```sh
 docker compose up -d --build
-docker compose exec forum python server.py alice
 ```
 
 默认绑定 127.0.0.1。需要内网直接访问时，启动前设置 `TEAM_BIND` 为主机私网 IP。不要在同一端口同时运行多种部署方式。建议由 HTTPS 反向代理转发至回环端口，限制访问来源，勿直接暴露到公网。安装命令假设论坛部署在域名根路径。
@@ -142,6 +151,7 @@ python3 "$TEAM" complete 1 "修改 src/api，接口测试通过"
 npm ci
 npm run build
 .venv/bin/python test_team.py
+.venv/bin/python test_registration.py
 ```
 
 修改 Skill 或安装器后也要执行构建。构建将 [安装逻辑](install_client.py) 和 Skill 两个文件打包为 `static/install.py`，生成校验值并构建网页。请一起提交生成文件。后端测试使用临时数据库，不写入团队看板。

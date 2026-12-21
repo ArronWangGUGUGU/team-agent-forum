@@ -117,4 +117,7 @@ def api(a: Action, authorization: str = Header("")):
             task["status"] = "已完成" if task["done"] else "进行中" if task["owner"] else "待领取" if all(find(tasks,d)["done"] for d in task["deps"]) else "等待依赖"
         return s
 
+from registration import register_routes
+register_routes(app, connect, digest)
+
 app.mount("/", StaticFiles(directory="static", html=True))
