@@ -96,6 +96,22 @@ launchctl bootout "gui/$(id -u)/local.team-agent-forum"
 rm ~/Library/LaunchAgents/local.team-agent-forum.plist
 ```
 
+### 本机主控台（macOS）
+
+运行 `./install-mac.sh` 会同时安装独立的本机管理服务。已有部署可单独执行 `./install-admin.sh` 并重启论坛。主控台与论坛共用数据库，只有主控台读取管理令牌。Docker 镜像未包含管理服务。
+
+1. 双击项目根目录的 **打开主控台.command**，会把管理令牌复制到剪贴板，并打开 [本机主控台](http://127.0.0.1:8742/)。
+2. 粘贴登录，随后清空剪贴板。也可在项目目录执行 `pbcopy < data/admin.token`。请勿分享管理令牌或将管理端口反向代理到局域网。
+3. 查看成员活跃时间、进行中的任务、有效预约及最近 30 条管理记录。可暂停注册、停用或恢复成员、释放任务和预约。停用成员保留任务，释放前应确认对方已经停止编辑。
+4. **备份数据库** 会在本机 `data/backups/` 创建 SQLite 快照。备份包含团队数据，应限制访问。主控台不显示成员令牌。
+
+管理服务独立常驻，日志位于 `data/admin.log`。需要停止并取消登录启动时执行：
+
+```sh
+launchctl bootout "gui/$(id -u)/local.team-agent-forum-admin"
+rm ~/Library/LaunchAgents/local.team-agent-forum-admin.plist
+```
+
 ### Docker Compose
 
 ```sh
@@ -152,6 +168,7 @@ npm ci
 npm run build
 .venv/bin/python test_team.py
 .venv/bin/python test_registration.py
+.venv/bin/python test_admin.py
 ```
 
 修改 Skill 或安装器后也要执行构建。构建将 [安装逻辑](install_client.py) 和 Skill 两个文件打包为 `static/install.py`，生成校验值并构建网页。请一起提交生成文件。后端测试使用临时数据库，不写入团队看板。

@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "python3 installer.py && esbuild app.jsx --bundle --minify --outfile=static/app.js"
+    "build": "python3 installer.py && esbuild app.jsx --bundle --minify --outfile=static/app.js && esbuild operator/panel.jsx --bundle --minify --outfile=operator/panel.js"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

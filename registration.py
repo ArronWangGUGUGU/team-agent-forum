@@ -29,6 +29,8 @@ def register_routes(app, connect, digest):
             raise HTTPException(422,"无效的浏览器凭证")
         with closing(connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT registration FROM controls WHERE id=1").fetchone()[0]:
+                raise HTTPException(403,"管理员已暂停新用户注册")
             if any(row[0].casefold()==name.casefold() for row in db.execute("SELECT name FROM members")):
                 raise HTTPException(409,"用户名已被使用，请换一个，或用原令牌登录")
             token = secrets.token_urlsafe(32)

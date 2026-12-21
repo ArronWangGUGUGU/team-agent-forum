@@ -19,3 +19,4 @@ pathlib.Path(file).write_bytes(plistlib.dumps(config))
 PY
 launchctl bootout "$domain/$label" 2>/dev/null || true
 launchctl bootstrap "$domain" "$file"
+./install-admin.sh

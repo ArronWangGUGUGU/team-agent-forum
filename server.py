@@ -11,11 +11,17 @@ db = root / "team.db"
 app = FastAPI()
 
 def connect():
-    return sqlite3.connect(db, timeout=10)
+    conn = sqlite3.connect(db, timeout=10)
+    conn.execute("PRAGMA foreign_keys=ON")
+    return conn
 
 with closing(connect()) as c:
     c.executescript("""
     CREATE TABLE IF NOT EXISTS members(name TEXT PRIMARY KEY, digest TEXT UNIQUE, seen INTEGER DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS paused(name TEXT PRIMARY KEY REFERENCES members(name) ON DELETE CASCADE);
+    CREATE TABLE IF NOT EXISTS controls(id INTEGER PRIMARY KEY, registration INTEGER NOT NULL);
+    INSERT OR IGNORE INTO controls VALUES(1,1);
+    CREATE TABLE IF NOT EXISTS admin_events(id INTEGER PRIMARY KEY, ts INTEGER, message TEXT);
     CREATE TABLE IF NOT EXISTS board(id INTEGER PRIMARY KEY, payload TEXT);
     INSERT OR IGNORE INTO board VALUES(1,'{"projects":[],"tasks":[],"posts":[],"leases":[],"read":{}}');
     """)
@@ -53,6 +59,7 @@ def api(a: Action, authorization: str = Header("")):
         row = c.execute("SELECT name FROM members WHERE digest=?", (digest(authorization.removeprefix("Bearer ")),)).fetchone()
         check(row, "请提供有效的个人令牌", 401)
         me, now = row[0], int(time.time())
+        check(not c.execute("SELECT 1 FROM paused WHERE name=?",(me,)).fetchone(),"账号已停用",401)
         c.execute("UPDATE members SET seen=? WHERE name=? AND seen<?",(now,me,now-30))
         s = json.loads(c.execute("SELECT payload FROM board").fetchone()[0])
         projects, tasks, posts = s["projects"], s["tasks"], s["posts"]
