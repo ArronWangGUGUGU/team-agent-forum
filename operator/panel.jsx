@@ -2,6 +2,29 @@ import React,{useEffect,useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 
 function stamp(time){return time?new Date(time*1000).toLocaleString():'尚未访问'}
+function Projects({projects,tasks}){
+ const [id,pick]=useState(0),[filter,choose]=useState('全部')
+ const project=projects.find(p=>p.id===id)||projects.at(-1)
+ if(!project)return <article>暂无需求，请在团队论坛创建需求。</article>
+ const done=new Set(tasks.filter(t=>t.done).map(t=>t.id))
+ const list=tasks.filter(t=>t.project===project.id).map(t=>({...t,status:t.done?'已完成':t.owner?'进行中':t.deps.some(d=>!done.has(d))?'等待依赖':'待领取'}))
+ const visible=list.filter(t=>filter==='全部'||t.status===filter)
+ return <div className="projects">
+ <nav><label>选择需求　<select value={project.id} onChange={e=>{pick(Number(e.target.value));choose('全部')}}>
+ {[...projects].reverse().map(p=><option key={p.id} value={p.id}>#{p.id} · {p.title}</option>)}</select></label></nav>
+ <h2>{project.title}</h2>
+ <nav>{['全部','待领取','进行中','等待依赖','已完成'].map(status=>
+ <button key={status} className={status===filter?'on':''} onClick={()=>choose(status)}>{status} · {status==='全部'?list.length:list.filter(t=>t.status===status).length}</button>)}</nav>
+ {visible.map(t=><article key={t.id} data-task={t.id}>
+ <div><strong>T{t.id} · {t.title}</strong>
+ {t.deps.length>0&&<small>　依赖 T{t.deps.join('、T')}</small>}
+ {t.progress&&<div style={{whiteSpace:'pre-wrap'}}>{t.progress}</div>}</div>
+ <span>{t.owner||'未分配'}</span><em>{t.status}</em>
+ </article>)}
+ {!visible.length&&<article>{list.length?'当前筛选下没有任务':'此需求暂无任务'}</article>}
+ </div>
+}
+
 function Panel(){
  const [data,set]=useState(null),[tab,select]=useState(0),[error,warn]=useState(''),[notice,say]=useState('')
  const pending=useRef(false)
@@ -37,7 +60,7 @@ function Panel(){
  <button onClick={()=>run({op:'release',task:t.id,name:t.owner},'释放 T'+t.id+' 及其文件预约？请先与 '+t.owner+' 确认已停止编辑。')}>释放任务</button></article>),
  leases.map(l=><article key={l.path}><div>{l.path}<br/><small>T{l.task} · {l.owner}</small></div>到期 {stamp(l.until)}</article>),
  events.map(([ts,text],i)=><article key={i}><small>{stamp(ts)}</small>{text}</article>)
- ][tab]
+ ][tab-1]
  return <><header><strong>◈ 同频　/　本机主控台</strong><a href="http://127.0.0.1:8741" target="_blank" rel="noreferrer">团队论坛 ↗</a><button onClick={()=>{sessionStorage.removeItem('admin');location.reload()}}>退出</button></header>
  <main><h1>工作区概览</h1>
  <nav><em>{registration?'● 注册开放':'注册暂停'}</em>
@@ -45,9 +68,9 @@ function Panel(){
  <button onClick={()=>run({op:'backup'},'在本机 data/backups 中创建数据库快照？')}>备份数据库</button>
  <button onClick={()=>run()}>刷新</button></nav>
  {error?<p role="alert">{error}</p>:<p><em>{notice}</em></p>}
- <section>{stats.map(([title,n])=><aside key={title}>{title}<b>{n}</b></aside>)}</section>
- <nav>{['成员管理','进行中任务','文件预约','管理记录'].map((title,i)=><button key={title} className={i===tab?'on':''} onClick={()=>select(i)}>{title}</button>)}</nav>
- {rows.length?rows:<article>暂无记录</article>}
+ <section>{stats.map(([title,n],i)=><button key={title} className="metric" onClick={()=>select([1,1,0,2,3][i])}>{title}<b>{n}</b></button>)}</section>
+ <nav>{['需求看板','成员管理','进行中任务','文件预约','管理记录'].map((title,i)=><button key={title} className={i===tab?'on':''} onClick={()=>select(i)}>{title}</button>)}</nav>
+ {tab===0?<Projects projects={projects} tasks={tasks}/>:rows.length?rows:<article>暂无记录</article>}
  <footer>更新于 {stamp(now)} · 每 8 秒刷新 · 近期活跃统计最近两分钟的访问</footer></main></>
 }
 createRoot(document.getElementById('root')).render(<Panel/>)
